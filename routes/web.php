@@ -17,7 +17,6 @@ Route::get('/', function () {
 
 Route::middleware('auth:society')->group(function () {
     Route::view('/dashboard-society', 'dashboard-society')->name('dashboard.society');
-    Route::view('/list-cars', 'list-cars')->name('list.cars');
     Route::get('/society/validations', [ValidationController::class, 'societyIndex'])
         ->name('society.validations');
     Route::get('/society/instalments', [CicilanMobilController::class, 'instalmentsociety'])
@@ -29,6 +28,10 @@ Route::middleware('auth:society')->group(function () {
 
         return redirect()->route('vue');
     })->name('logout');
+    Route::view('/instalment-cars', 'instalment-cars')->name('instalment.cars');
+    Route::view('/list-cars', 'list-cars')->name('list.cars');
+    Route::get('/society/cars', [CicilanMobilController::class, 'showallSociety'])
+    ->name('society.cars');
 });
 
 Route::view('/vue', 'vue')->name('vue');
@@ -39,4 +42,4 @@ Route::view('/validate-society', 'validate-society')->name('validate.society');
 
 // Route::view('/list-cars', 'list-cars')->name('list.cars');
 
-Route::view('/instalment-cars', 'instalment-cars')->name('instalment.cars');
+// Route::view('/instalment-cars', 'instalment-cars')->name('instalment.cars');

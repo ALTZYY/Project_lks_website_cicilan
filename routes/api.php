@@ -27,3 +27,6 @@ Route::post('/validations', [ValidationController::class, 'store'])->middleware(
 Route::get('/validations/{id}', [ValidationController::class, 'show'])->middleware('auth:sanctum');
 Route::get('/validations', [ValidationController::class, 'showall'])->middleware('auth:sanctum');
 Route::put('/validations/{id}', [ValidationController::class, 'update'])->middleware('auth:sanctum');
+
+
+Route::get('/cekk', [CicilanMobilController::class, 'instalmentsociety'])->middleware('auth:sanctum');

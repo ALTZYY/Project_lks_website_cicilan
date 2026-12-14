@@ -222,6 +222,23 @@ class CicilanMobilController extends Controller
         ]);
     }
 
+    public function showallSociety(Request $request): JsonResponse
+    {
+        $society = $request->user('society');
+
+        if (! $society instanceof Society) {
+            return response()->json([
+                'message' => 'Login sebagai society diperlukan.',
+            ], 401);
+        }
+
+        $instalments = Instalment::with(['brand', 'available_month'])->get();
+
+        return response()->json([
+            'data' => $instalments,
+        ]);
+    }
+
     /**
      * Remove the specified resource from storage.
      */

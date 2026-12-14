@@ -10,7 +10,7 @@ const error = ref("");
 
 onMounted(async () => {
     try {
-        const response = await axios.get("/api/instalments");
+        const response = await axios.get("/society/cars");
         Listcars.value = Array.isArray(response.data?.data)
             ? response.data.data
             : [];

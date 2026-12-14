@@ -1,8 +1,7 @@
 <script setup>
-import { ref } from "vue";
+import { onMounted, ref } from "vue";
 import { router } from "@inertiajs/vue3";
 import axios from "axios";
-
 const datavalidasisociety = ref([]);
 const datainstalmentsociety = ref([]);
 const isValidationRequested = ref(false);
@@ -29,10 +28,7 @@ const handleRequestValidation = async () => {
     }
 };
 
-const handleRequestInstallment = async () => {
-    installmentLoading.value = true;
-    installmentError.value = "";
-
+onMounted(async () => {
     try {
         const response = await axios.get("/society/instalments");
         datainstalmentsociety.value = response.data.data;
@@ -44,11 +40,20 @@ const handleRequestInstallment = async () => {
     } finally {
         installmentLoading.value = false;
     }
-};
+});
 
-function logout() {
-    router.post(route("logout"));
+async function logout() {
+    try {
+        await axios.post("/logout");
+        window.location.assign("/vue");
+    } catch (error) {
+        console.error("Logout society gagal:", error);
+    }
 }
+
+const addinstalment = () => {
+    window.location.assign("/list-cars");
+};
 
 const user = ref("contoh");
 const currentYear = new Date().getFullYear();
@@ -118,8 +123,8 @@ const currentYear = new Date().getFullYear();
 
                     <p
                         v-else-if="
-                        isValidationRequested &&
-                        datavalidasisociety.length === 0
+                            isValidationRequested &&
+                            datavalidasisociety.length === 0
                         "
                         class="m-4 text-slate-600"
                     >
@@ -193,7 +198,7 @@ const currentYear = new Date().getFullYear();
                     <button
                         type="button"
                         :disabled="installmentLoading"
-                        @click="handleRequestInstallment"
+                        @click="addinstalment"
                         class="m-4 w-auto bg-[#144169] px-4 py-3 text-center font-medium text-white transition hover:bg-[#0f3252] focus:outline-none focus:ring-2 focus:ring-[#144169] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         Lihat pengajuan cicilan
@@ -210,16 +215,10 @@ const currentYear = new Date().getFullYear();
                         Pengajuan Cicilan
                     </h3>
 
-                    <p
-                        v-if="installmentLoading"
-                        class="p-4 text-slate-600"
-                    >
+                    <p v-if="installmentLoading" class="p-4 text-slate-600">
                         Memuat pengajuan cicilan...
                     </p>
-                    <p
-                        v-else-if="installmentError"
-                        class="p-4 text-red-600"
-                    >
+                    <p v-else-if="installmentError" class="p-4 text-red-600">
                         {{ installmentError }}
                     </p>
                     <p
@@ -231,9 +230,11 @@ const currentYear = new Date().getFullYear();
                     >
                         Belum ada pengajuan cicilan untuk akun ini.
                     </p>
-                    <div v-else-if="isInstallmentRequested">
+                    <div>
                         <article
-                            v-for="(application, index) in datainstalmentsociety"
+                            v-for="(
+                                application, index
+                            ) in datainstalmentsociety"
                             :key="`${application.instalment?.id ?? 'application'}-${application.available_month}-${index}`"
                             class="border-t border-gray-200"
                         >
@@ -245,7 +246,9 @@ const currentYear = new Date().getFullYear();
                                         Mobil
                                     </dt>
                                     <dd class="text-gray-500">
-                                        {{ application.instalment?.car || "-" }}
+                                        {{
+                                            application.instalment?.cars || "-"
+                                        }}
                                     </dd>
                                 </div>
                                 <div
@@ -256,8 +259,8 @@ const currentYear = new Date().getFullYear();
                                     </dt>
                                     <dd class="text-gray-500">
                                         {{
-                                            application.instalment?.brand?.brand ||
-                                            "-"
+                                            application.instalment?.brand
+                                                ?.brand || "-"
                                         }}
                                     </dd>
                                 </div>
@@ -269,8 +272,7 @@ const currentYear = new Date().getFullYear();
                                     </dt>
                                     <dd class="text-gray-500">
                                         {{
-                                            application.instalment?.price ??
-                                            "-"
+                                            application.instalment?.price ?? "-"
                                         }}
                                     </dd>
                                 </div>
@@ -321,3 +323,11 @@ const currentYear = new Date().getFullYear();
         </footer>
     </div>
 </template>
+
+<!-- // const handleRequestInstallment = async () => { // installmentLoading.value =
+true; // installmentError.value = ""; // try { // const response = await
+axios.get("/society/instalments"); // datainstalmentsociety.value =
+response.data.data; // isInstallmentRequested.value = true; // } catch (error) {
+// console.error("Gagal mengambil data instalment:", error); //
+installmentError.value = // "Data instalment gagal dimuat. Silakan coba lagi.";
+// } finally { // installmentLoading.value = false; // } // }; -->
