@@ -10,6 +10,7 @@ use Laravel\Sanctum\HasApiTokens;
 class Society extends Authenticatable
 {
     use HasApiTokens;
+    public $timestamps = false;
 
     protected $fillable = [
         'id_card_number',

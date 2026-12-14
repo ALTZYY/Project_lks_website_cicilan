@@ -199,6 +199,28 @@ class CicilanMobilController extends Controller
             'data'    => $validation,
         ]);
     }
+    public function instalmentsociety(Request $request): JsonResponse
+    {
+        $society = $request->user('society');
+
+        if (! $society instanceof Society) {
+            return response()->json([
+                'message' => 'Login sebagai society diperlukan.',
+            ], 401);
+        }
+
+        $applications = $society->instalment_apply_societies()
+            ->with([
+                'instalment.brand',
+                'instalment_apply_status' => fn ($query) => $query->orderByDesc('date'),
+            ])
+            ->orderByDesc('id')
+            ->get();
+
+        return response()->json([
+            'data' => $applications,
+        ]);
+    }
 
     /**
      * Remove the specified resource from storage.

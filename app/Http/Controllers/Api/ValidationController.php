@@ -91,6 +91,23 @@ class ValidationController extends Controller
         ]);
     }
 
+    public function societyIndex(Request $request): JsonResponse
+    {
+        $society = $request->user('society');
+
+        if (! $society instanceof Society) {
+            return response()->json([
+                'message' => 'Login sebagai society diperlukan.',
+            ], 401);
+        }
+
+        return response()->json([
+            'data' => $society->validations()
+                ->orderByDesc('id')
+                ->get(),
+        ]);
+    }
+
     /**
      * Update the specified resource in storage.
      */

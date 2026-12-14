@@ -40,6 +40,10 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+        'society' => [
+            'driver' => 'session',
+            'provider' => 'societies',
+        ],
     ],
 
     /*

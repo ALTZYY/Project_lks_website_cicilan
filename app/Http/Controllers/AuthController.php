@@ -69,7 +69,9 @@ class AuthController extends Controller
 
         $request->session()->regenerate();
 
-        return response()->json(['success' => true]);
+        return response()->json([
+            'redirect' => route('dashboard.society'),
+        ]);
     }
 }
 
@@ -104,4 +106,23 @@ class AuthController extends Controller
 //                 'district' => $regional->district,
 //             ] : null,
 //         ]);
+//     }
+
+
+// public function loginuser(Request $request): JsonResponse
+//     {
+//         $credentials = $request->validate([
+//             'id_card_number' => ['required', 'string'],
+//             'password' => ['required', 'string'],
+//         ]);
+
+//         if (! Auth::guard('society')->attempt($credentials)) {
+//             return response()->json([
+//                 'message' => 'ID Card Number atau password salah.',
+//             ], 401);
+//         }
+
+//         $request->session()->regenerate();
+
+//         return response()->json(['success' => true]);
 //     }

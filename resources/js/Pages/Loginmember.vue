@@ -4,8 +4,9 @@ import { useForm } from "@inertiajs/vue3";
 import InputLabel from "../components/InputLabel.vue";
 import TextInput from "../components/TextInput.vue";
 import { ref } from "vue";
-// import { router } from "@inertiajs/vue3";
+import axios from "axios";
 import InputError from "../components/InputError.vue";
+
 defineProps({
     canResetPassword: {
         type: Boolean,
@@ -15,18 +16,40 @@ defineProps({
     },
 });
 
-const submit = () => {
-    form.post(route("society.login"), {
-        onFinish: () => form.reset("password"),
-    });
-};
-
-const showPassword = ref(false);
-
 const form = useForm({
     id_card_number: "",
     password: "",
 });
+
+const errors = ref({});
+const serverError = ref("");
+const loading = ref(false);
+const showPassword = ref(false);
+
+const submit = async () => {
+    errors.value = {};
+    serverError.value = "";
+    loading.value = true;
+
+    try {
+        const response = await axios.post("/society/login", form);
+        window.location.assign(response.data.redirect);
+    } catch (error) {
+        if (error.response?.status === 422) {
+            errors.value = error.response.data.errors || {};
+        } else if (error.response?.status === 401) {
+            serverError.value =
+                error.response.data.message ||
+                "ID Card Number atau password salah.";
+        } else {
+            console.error("Login society gagal:", error);
+            serverError.value =
+                "Terjadi kesalahan saat login. Silakan coba lagi.";
+        }
+    } finally {
+        loading.value = false;
+    }
+};
 </script>
 <template>
     <header>
@@ -76,7 +99,11 @@ const form = useForm({
                     />
                     <InputError
                         class="mt-2"
-                        :message="form.errors.id_card_number"
+                        :message="
+                            errors.id_card_number
+                                ? errors.id_card_number[0]
+                                : ''
+                        "
                     />
                 </div>
 
@@ -144,7 +171,10 @@ const form = useForm({
                         </button>
                     </div>
 
-                    <InputError class="mt-2" :message="form.errors.password" />
+                    <InputError
+                        class="mt-2"
+                        :message="errors.password ? errors.password[0] : ''"
+                    />
                 </div>
 
                 <!-- Tombol Submit -->
@@ -154,6 +184,9 @@ const form = useForm({
                 >
                     MASUK
                 </button>
+                <p v-if="serverError" class="text-sm text-red-600">
+                    {{ serverError }}
+                </p>
             </form>
         </div>
     </main>
